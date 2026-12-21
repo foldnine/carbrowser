@@ -77,7 +77,7 @@ class BrowserTab internal constructor(
             if (scheme == "intent") {
                 val intent = try {
                     Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME)
-                } catch (_: URISyntaxException) {
+                } catch (e: URISyntaxException) {
                     return true
                 }
                 // Security: only allow browsable activities, never an explicit component.
@@ -169,7 +169,7 @@ class BrowserTab internal constructor(
         }
 
         /** HTML5 full-screen video (YouTube's full-screen button). */
-        override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+        override fun onShowCustomView(view: View, callback: WebChromeClient.CustomViewCallback) {
             host.onShowCustomView(view, callback)
         }
 

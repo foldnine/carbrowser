@@ -78,7 +78,7 @@ class MainActivity : ComponentActivity() {
         try {
             startActivity(intent)
             true
-        } catch (_: ActivityNotFoundException) {
+        } catch (e: ActivityNotFoundException) {
             false
         }
 

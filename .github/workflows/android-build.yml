@@ -87,7 +87,19 @@ jobs:
           CB_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -o pipefail
-          gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace 2>&1 | tee "$LOG_DIR/android-build.log"
+          gradle :app:testDebugUnitTest :app:assembleDebug 2>&1 | tee "$LOG_DIR/android-build.log"
+
+      # On failure, put the actual compiler/test errors at the top of the
+      # run summary, so nobody has to dig through the log.
+      - name: Summarize errors
+        if: failure()
+        run: |
+          {
+            echo "## Build errors"
+            echo '```'
+            grep -E '^(e: |w: .*error|FAILURE:|\* What went wrong)|error:|Test.*FAILED' "$LOG_DIR/android-build.log" | head -n 60 || echo "No compiler errors found; see android-build-logs artifact."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Package APK
         run: |

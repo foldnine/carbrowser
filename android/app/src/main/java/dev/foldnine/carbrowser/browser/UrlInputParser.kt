@@ -47,7 +47,7 @@ object UrlInputParser {
     private fun hostOf(url: String): String? =
         try {
             URI(url).host
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             null
         }
 
