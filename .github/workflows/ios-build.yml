@@ -1,0 +1,129 @@
+name: iOS POC Build
+
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+  workflow_dispatch:
+
+# Read-only token; this workflow publishes nothing except run artifacts.
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROJECT: CarBrowser.xcodeproj
+  SCHEME: CarBrowser
+  LOG_DIR: build/logs
+
+jobs:
+  build:
+    name: Simulator build + unsigned device build
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          # Use the runner's default Xcode if it is already 26.x, otherwise
+          # pick the newest installed non-beta Xcode 26.x.
+          current_major=$(xcodebuild -version | awk 'NR==1 {split($2, v, "."); print v[1]}')
+          if [ "${current_major:-0}" -lt 26 ]; then
+            candidate=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort | tail -n 1)
+            if [ -z "$candidate" ]; then
+              echo "::error::No Xcode 26.x found on this runner. Installed:"; ls -d /Applications/Xcode*.app
+              exit 1
+            fi
+            sudo xcode-select -s "$candidate/Contents/Developer"
+          fi
+          xcode-select -p
+
+      - name: Report toolchain
+        run: |
+          mkdir -p "$LOG_DIR"
+          {
+            echo "## Toolchain"
+            echo '```'
+            sw_vers
+            xcodebuild -version
+            echo "iOS SDK:           $(xcrun --sdk iphoneos --show-sdk-version)"
+            echo "Simulator SDK:     $(xcrun --sdk iphonesimulator --show-sdk-version)"
+            swift --version 2>&1 | head -n 1
+            echo '```'
+          } | tee "$LOG_DIR/toolchain.md" >> "$GITHUB_STEP_SUMMARY"
+          xcodebuild -showsdks | tee -a "$LOG_DIR/toolchain.md"
+
+      - name: Install XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen --version | tee -a "$LOG_DIR/toolchain.md"
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build for iOS Simulator
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee "$LOG_DIR/simulator-build.log"
+
+      - name: Build unsigned device app (iphoneos)
+        # Produces an UNSIGNED .ipa. It cannot be installed as-is: it must be
+        # signed with your own Apple ID on your side (see docs/INSTALL_IPHONE.md).
+        # No certificates, profiles or credentials are used or stored here.
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee "$LOG_DIR/device-build.log"
+
+      - name: Package artifacts
+        run: |
+          mkdir -p build/artifacts build/Payload
+          sim_app="build/DerivedData/Build/Products/Debug-iphonesimulator/CarBrowser.app"
+          dev_app="build/DerivedData/Build/Products/Release-iphoneos/CarBrowser.app"
+          ditto -c -k --keepParent "$sim_app" build/artifacts/CarBrowser-simulator.app.zip
+          cp -R "$dev_app" build/Payload/
+          (cd build && zip -qry artifacts/CarBrowser-unsigned.ipa Payload)
+          ls -la build/artifacts
+          {
+            echo "## Artifacts"
+            echo "- CarBrowser-simulator.app.zip (Simulator only)"
+            echo "- CarBrowser-unsigned.ipa (must be signed before installing on an iPhone)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload app artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarBrowser-builds
+          path: build/artifacts/
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: build/logs/
+          retention-days: 14
+          if-no-files-found: warn

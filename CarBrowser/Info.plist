@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	Keys Xcode cannot generate from INFOPLIST_KEY_* build settings.
+	Everything else is generated (see project.yml).
+	-->
+
+	<!--
+	App Transport Security: native networking stays HTTPS-only (the default).
+	NSAllowsArbitraryLoadsInWebContent is Apple's documented key for browsers:
+	it lets the user visit plain-http sites inside WKWebView only.
+	The address bar marks such pages as "Not secure".
+	-->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+	</dict>
+
+	<!--
+	Background audio (Phase 3 experiment). Also required for Picture in Picture.
+	This only permits background audio; it does NOT guarantee that a website
+	keeps playing. WebKit and the site itself (e.g. YouTube pausing on
+	visibilitychange) decide that. See docs/LIMITATIONS.md.
+	-->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
+</dict>
+</plist>
