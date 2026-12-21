@@ -3,7 +3,10 @@ name: iOS POC Build
 on:
   push:
     branches: [main, 'feature/**']
+    # Android-only changes don't need a (more expensive) macOS run.
+    paths-ignore: ['android/**', '.github/workflows/android-build.yml']
   pull_request:
+    paths-ignore: ['android/**', '.github/workflows/android-build.yml']
   workflow_dispatch:
 
 # Read-only token; this workflow publishes nothing except run artifacts.

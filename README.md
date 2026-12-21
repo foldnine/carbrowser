@@ -1,8 +1,19 @@
 # FoldNine CarBrowser — POC 0.1
 
-A private iOS browser experiment built with SwiftUI and WKWebView. POC 0.1 validates the browser itself, YouTube website compatibility, audio-session behaviour and a Windows-friendly build pipeline (GitHub Actions on macOS).
+A private browser experiment for **iOS** (SwiftUI + WKWebView) and **Android** (Kotlin + Jetpack Compose + WebView). POC 0.1 validates the browser itself, YouTube website compatibility, audio behaviour and a Windows-friendly build pipeline on GitHub Actions.
 
-It does **not** put anything on the CarPlay display and does not claim it can. See [docs/CARPLAY.md](docs/CARPLAY.md) for why.
+Neither app puts anything on the CarPlay or Android Auto display, and neither claims it can. See [docs/CARPLAY.md](docs/CARPLAY.md) and [docs/ANDROID.md](docs/ANDROID.md#android-auto-what-official-apis-can-and-cannot-do).
+
+| | iOS | Android |
+|---|---|---|
+| Code | [`CarBrowser/`](CarBrowser/) + [`project.yml`](project.yml) | [`android/`](android/) |
+| CI | [`ios-build.yml`](.github/workflows/ios-build.yml) (macOS) | [`android-build.yml`](.github/workflows/android-build.yml) (Ubuntu) |
+| Install guide | [docs/INSTALL_IPHONE.md](docs/INSTALL_IPHONE.md) | [docs/ANDROID.md](docs/ANDROID.md#installing-on-your-android-phone) |
+| Install effort | Signing with your Apple ID; free signing expires every 7 days | One command from Windows (`android/scripts/Install-CarBrowser.ps1`), or tap the APK on the phone |
+
+Each workflow only runs when its own platform's files change.
+
+The rest of this README describes the iOS app. The Android app has the same features; see [docs/ANDROID.md](docs/ANDROID.md).
 
 ## Features
 
@@ -27,11 +38,14 @@ CarBrowser/
   Browser/                  Tabs, WKWebView wrapper, address bar, URL parsing, toolbar
   Bookmarks/                Local bookmark store and list
   Media/                    Experimental audio session, event log, page media probe
+android/                    Android app (Gradle project; open this folder in Android Studio)
+  scripts/Install-CarBrowser.ps1   Download the latest CI APK and install it over USB/Wi-Fi
 docs/
   INSTALL_IPHONE.md         Installing on a physical iPhone with a free Apple ID
   CARPLAY.md                What official CarPlay APIs can and cannot do (iOS 26.2)
-  LIMITATIONS.md            Known limitations and the media test protocol
-.github/workflows/ios-build.yml
+  LIMITATIONS.md            Known iOS limitations and the media test protocol
+  ANDROID.md                Android build, install, Android Auto assessment, limitations
+.github/workflows/ios-build.yml, android-build.yml
 ```
 
 CarPlay-specific code would go in a new `CarPlay/` module that reads from `TabManager` and `MediaSessionController`. The browser and media modules have no dependency on CarPlay, so it can be added without restructuring. It will only be added if Apple grants an entitlement.

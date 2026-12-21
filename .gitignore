@@ -10,6 +10,21 @@ DerivedData/
 *.dSYM.zip
 *.dSYM
 
+# Android / Gradle build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/.kotlin/
+*.iml
+*.apk
+*.aab
+
+# Signing keys — never commit
+*.jks
+*.keystore
+
 # User state
 xcuserdata/
 *.xcuserstate
