@@ -29,7 +29,7 @@ class UrlInputParserTest {
 
     @Test fun wordsBecomeSearches() {
         assertEquals("https://duckduckgo.com/?q=cats", go("cats"))
-        assertEquals("https://duckduckgo.com/?q=skoda+octavia+2019", go("skoda octavia 2019"))
+        assertEquals("https://duckduckgo.com/?q=road+trip+playlist", go("road trip playlist"))
         assertEquals("https://duckduckgo.com/?q=3.14", go("3.14"))
     }
 

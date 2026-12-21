@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="256" height="256" role="img" aria-label="FoldNine CarBrowser logo">
+  <title>FoldNine CarBrowser</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B1F3A"/>
+      <stop offset="1" stop-color="#0E7C86"/>
+    </linearGradient>
+    <clipPath id="tile">
+      <rect width="1024" height="1024" rx="228"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <!-- The web: a globe resting on the horizon -->
+    <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+      <circle cx="512" cy="400" r="170" stroke-width="36"/>
+      <ellipse cx="512" cy="400" rx="70" ry="170" stroke-width="26"/>
+      <line x1="342" y1="400" x2="682" y2="400" stroke-width="26"/>
+    </g>
+    <!-- The road leading to it -->
+    <path d="M492 592 L532 592 L792 1024 L232 1024 Z" fill="#FFFFFF"/>
+    <g fill="#12506A">
+      <path d="M507 640 L517 640 L520 690 L504 690 Z"/>
+      <path d="M502 740 L522 740 L527 810 L497 810 Z"/>
+      <path d="M495 870 L529 870 L536 960 L488 960 Z"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Adaptive icon foreground: the logo's globe and road, drawn on the same
+1024-unit grid as docs/assets/logo.svg and scaled to the full 108dp canvas.
+The globe stays inside the 66dp safe zone; the road bleeds off the bottom
+like on iOS.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <path
+        android:pathData="M342,400a170,170 0 1,0 340,0a170,170 0 1,0 -340,0"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="36" />
+    <path
+        android:pathData="M442,400a70,170 0 1,0 140,0a70,170 0 1,0 -140,0"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="26" />
+    <path
+        android:pathData="M342,400H682"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="26" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M492,592L532,592L792,1024L232,1024Z" />
+    <path
+        android:fillColor="#FF12506A"
+        android:pathData="M507,640L517,640L520,690L504,690Z M502,740L522,740L527,810L497,810Z M495,870L529,870L536,960L488,960Z" />
+</vector>

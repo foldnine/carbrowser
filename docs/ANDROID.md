@@ -79,13 +79,13 @@ Android only installs an update if it's signed with the **same key** as the inst
 
 ## Android Auto: what official APIs can and cannot do
 
-Context: an Android phone with Android Auto on the 2019 Škoda Octavia's factory infotainment.
+Reference setup: an Android phone with Android Auto on a 2019-era factory infotainment unit.
 
 | Goal | Possible officially? | Why |
 |---|---|---|
 | Show this browser (WebView) on the car screen | **No** | Android Auto apps use Google's Car App Library templates for specific categories: media, messaging, navigation, points of interest, IoT and similar. None of them lets an app show a web view. |
 | Video on the car screen while driving | **No** | Not allowed for any app, and excluded by this project's rules. |
-| Video on the car screen while parked | **Via Google's own path, depending on the car** | Google announced parked video for Android Auto at I/O 2026. It needs Android 17 or later on the phone and a compatible vehicle, and Google must accept each video app. Official **YouTube for Android Auto** started rolling out in December 2026, parked only. Whether a 2019 Octavia head unit qualifies is up to Google and the manufacturer. A third-party browser wouldn't be accepted as a video app. |
+| Video on the car screen while parked | **Via Google's own path, depending on the car** | Google announced parked video for Android Auto at I/O 2026. It needs Android 17 or later on the phone and a compatible vehicle, and Google must accept each video app. Official **YouTube for Android Auto** started rolling out in December 2026, parked only. Whether an older head unit qualifies is up to Google and the manufacturer. A third-party browser wouldn't be accepted as a video app. |
 | CarBrowser icon on the car screen | **Not meaningfully** | Android Auto's developer settings ("Unknown sources") let sideloaded apps appear, but only apps built on the car templates, and those can't host a browser. |
 | Hear the app's audio through the car | **Yes, today** | Android Auto routes phone media audio to the car like any app's audio. |
 | Background audio from YouTube's website | **Not reliably** | YouTube's website normally pauses when the page is hidden. Android may also freeze a background app that has no foreground service. Background play is a YouTube Premium feature. |

@@ -1,6 +1,6 @@
 # CarPlay: what official APIs can and cannot do (iOS 26.2)
 
-Context: iPhone on iOS 26.2, factory infotainment in a 2019 Škoda Octavia with wired (USB) CarPlay, free Apple ID.
+Reference setup: iPhone on iOS 26.2, a 2019-era factory infotainment unit with wired (USB) CarPlay, and a free Apple ID.
 
 ## Summary
 
@@ -8,7 +8,7 @@ Context: iPhone on iOS 26.2, factory infotainment in a 2019 Škoda Octavia with 
 |---|---|---|
 | Show this browser (WKWebView) on the car screen | **No** | CarPlay apps use Apple's fixed templates. No CarPlay category lets an app draw a web view. |
 | Show YouTube video on the car screen while driving | **No** | Not allowed for any app on any car. Also excluded by this project's own rules. |
-| Show video on the car screen while parked | **Not on this car** | Needs Apple's "video in car" feature, which the car manufacturer must support. A 2019 Octavia head unit doesn't. |
+| Show video on the car screen while parked | **Not on the reference car** | Needs Apple's "video in car" feature, which the car manufacturer must support. 2019-era head units don't. |
 | Have a CarBrowser icon on the CarPlay home screen | **Not with a free Apple ID** | Needs an Apple-granted CarPlay entitlement, which requires a paid Developer Program membership and Apple's approval for a qualifying category. |
 | Hear this app's audio through the car speakers | **Yes, today** | When CarPlay is connected, iOS routes any app's audio to the car. The app sees this as port type `.carAudio`. |
 | Keep YouTube website audio playing with the phone locked | **Not reliably** | The app permits background audio, but YouTube's website normally pauses when the page is hidden. Background play is a YouTube Premium feature of YouTube's own apps. |
@@ -25,7 +25,7 @@ Context: iPhone on iOS 26.2, factory infotainment in a 2019 Škoda Octavia with 
 
 - Starting with iOS 26, Apple allows video on the CarPlay screen **only while the vehicle is parked**, and only in vehicles whose manufacturer supports the "video in car" feature. It works by streaming over AirPlay to the car.
 - Apple's WWDC26 session for developers describes **CarPlay video apps** built on that feature for **iOS 27**. They need a CarPlay video entitlement, must support AirPlay video streaming, and appear only in cars that support video in car.
-- A 2019 Octavia, whatever its factory infotainment unit, predates this feature, and no head-unit update adding it is known. **Plan on no video on this car's screen.**
+- 2019-era factory infotainment units predate this feature, and no head-unit update adding it is known. **On older cars, plan on no video on the car's screen.**
 
 ## The legitimate path forward
 

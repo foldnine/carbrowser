@@ -1,70 +1,51 @@
-# FoldNine CarBrowser — POC 0.1
+<p align="center">
+  <img src="docs/assets/logo.svg" width="128" height="128" alt="FoldNine CarBrowser logo">
+</p>
 
-A private browser experiment for **iOS** (SwiftUI + WKWebView) and **Android** (Kotlin + Jetpack Compose + WebView). POC 0.1 validates the browser itself, YouTube website compatibility, audio behaviour and a Windows-friendly build pipeline on GitHub Actions.
+<h1 align="center">FoldNine CarBrowser</h1>
 
-Neither app puts anything on the CarPlay or Android Auto display, and neither claims it can. See [docs/CARPLAY.md](docs/CARPLAY.md) and [docs/ANDROID.md](docs/ANDROID.md#android-auto-what-official-apis-can-and-cannot-do).
+<p align="center">
+  A small, privacy-first web browser for <b>iOS</b> and <b>Android</b>, built natively on each platform,<br>
+  with built-in diagnostics for how web audio behaves on the phone and in the car.
+</p>
+
+<p align="center">
+  <a href="LICENSE">MIT License</a> · Proof of concept 0.1 · No tracking, no ads, no backend
+</p>
+
+---
+
+> **Status: proof of concept.** It works, it builds in CI, and the code is meant to be read and reused. It's not a polished consumer app, and there are no App Store or Play Store releases.
+
+## What it is
+
+- **A clean browser**: tabs, bookmarks, search (DuckDuckGo or Google), back/forward, progress, clear error pages, an HTTPS / "Not secure" indicator and in-page video. It's built only on the platform's own web engine: WKWebView on iOS, Android WebView on Android.
+- **A media lab**: a diagnostics screen that logs what actually happens to web audio. It records audio-session or audio-mode changes, interruptions (calls, Siri), output route changes (headphones, Bluetooth, the car) and page media events such as play, pause and the page becoming hidden. It's useful for understanding background-audio and car-audio behaviour without guessing.
+- **Honest about cars**: it never draws anything on the CarPlay or Android Auto screen. When the phone's audio is routed to a car, it shows a reminder not to watch video while driving. The [CarPlay](docs/CARPLAY.md) and [Android Auto](docs/ANDROID.md#android-auto-what-official-apis-can-and-cannot-do) write-ups explain what the official APIs do and don't allow.
+
+## What it deliberately doesn't do
+
+- No private or undocumented platform APIs, and no CarPlay or Android Auto entitlements it hasn't been granted.
+- No video on a car's display. No working around vehicle-motion restrictions.
+- No ad blocking, stream extraction, or bypassing of site terms or subscriptions. Sites like YouTube are used through their normal website and player, under their terms.
+- No analytics, telemetry, accounts or servers. Bookmarks stay on the device, and the diagnostics log lives in memory only.
+
+## Platforms
 
 | | iOS | Android |
 |---|---|---|
-| Code | [`CarBrowser/`](CarBrowser/) + [`project.yml`](project.yml) | [`android/`](android/) |
-| CI | [`ios-build.yml`](.github/workflows/ios-build.yml) (macOS) | [`android-build.yml`](.github/workflows/android-build.yml) (Ubuntu) |
-| Install guide | [docs/INSTALL_IPHONE.md](docs/INSTALL_IPHONE.md) | [docs/ANDROID.md](docs/ANDROID.md#installing-on-your-android-phone) |
-| Install effort | Signing with your Apple ID; free signing expires every 7 days | One command from Windows (`android/scripts/Install-CarBrowser.ps1`), or tap the APK on the phone |
+| Stack | Swift, SwiftUI, WKWebView, AVFoundation | Kotlin, Jetpack Compose, Android WebView |
+| Minimum OS | iOS 17 | Android 8.0 (API 26) |
+| Code | [`CarBrowser/`](CarBrowser/) + [`project.yml`](project.yml) (XcodeGen) | [`android/`](android/) |
+| CI | [`ios-build.yml`](.github/workflows/ios-build.yml): simulator build + unsigned device build | [`android-build.yml`](.github/workflows/android-build.yml): unit tests + debug APK |
+| Install | [docs/INSTALL_IPHONE.md](docs/INSTALL_IPHONE.md). Needs signing with your own Apple ID. | [docs/ANDROID.md](docs/ANDROID.md#installing-on-your-android-phone). Install the APK directly or with one PowerShell command. |
+| Limitations | [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | [docs/ANDROID.md](docs/ANDROID.md#known-limitations-android) |
 
-Each workflow only runs when its own platform's files change.
+Both apps can be developed from Windows. Every build runs on GitHub Actions, and no Mac is needed until you sign an iOS build.
 
-The rest of this README describes the iOS app. The Android app has the same features; see [docs/ANDROID.md](docs/ANDROID.md).
+## Building
 
-## Features
-
-| Area | What's included |
-|---|---|
-| Browser | WKWebView, address bar with search fallback (DuckDuckGo or Google), back/forward (buttons and swipe), reload/stop, loading progress, HTTPS / "Not secure" indicator, share |
-| Tabs | Multiple tabs, tab switcher, pages opening new windows (`target=_blank`, `window.open`) open in a new tab, `window.close()` closes it. Tabs are not restored after relaunch. |
-| Bookmarks | Stored on the device only (JSON in Application Support): add or remove with the star, open, reorder, delete |
-| Errors | Offline, timeout, unknown host and certificate errors shown with Try Again. A crashed web content process reloads automatically. |
-| YouTube | Inline playback, Safari-compatible user agent, persistent cookies so sign-in survives relaunch, no autoplay |
-| Media experiments | A separate `Media/` module: AVAudioSession category control, interruption and route-change logging, CarPlay audio route detection, page media event probe. Open it from **⋯ → Media Diagnostics**. |
-| Safety | A banner reminds you not to watch video while driving whenever audio is routed to the car |
-| Privacy | No backend, analytics, tracking, ads or third-party SDKs. Nothing leaves the device except your own web browsing. |
-
-## Project layout
-
-```text
-project.yml                 XcodeGen spec (the .xcodeproj is generated, not committed)
-CarBrowser/
-  Info.plist                Only keys that can't be build settings (ATS, background audio)
-  App/                      App entry point, root view
-  Browser/                  Tabs, WKWebView wrapper, address bar, URL parsing, toolbar
-  Bookmarks/                Local bookmark store and list
-  Media/                    Experimental audio session, event log, page media probe
-android/                    Android app (Gradle project; open this folder in Android Studio)
-  scripts/Install-CarBrowser.ps1   Download the latest CI APK and install it over USB/Wi-Fi
-docs/
-  INSTALL_IPHONE.md         Installing on a physical iPhone with a free Apple ID
-  CARPLAY.md                What official CarPlay APIs can and cannot do (iOS 26.2)
-  LIMITATIONS.md            Known iOS limitations and the media test protocol
-  ANDROID.md                Android build, install, Android Auto assessment, limitations
-.github/workflows/ios-build.yml, android-build.yml
-```
-
-CarPlay-specific code would go in a new `CarPlay/` module that reads from `TabManager` and `MediaSessionController`. The browser and media modules have no dependency on CarPlay, so it can be added without restructuring. It will only be added if Apple grants an entitlement.
-
-## Build (GitHub Actions — the normal path from Windows)
-
-Every push to `main` or `feature/**`, every pull request and every manual run (**Actions → iOS POC Build → Run workflow**) does the following:
-
-1. Selects Xcode 26.x on a `macos-26` runner and writes the macOS, Xcode, SDK and Swift versions to the run summary.
-2. Installs XcodeGen and generates `CarBrowser.xcodeproj`.
-3. Builds for the iOS Simulator (Debug).
-4. Builds an **unsigned** device app (Release, `iphoneos`) and packages `CarBrowser-unsigned.ipa`.
-5. Uploads two artifacts, kept 14 days:
-   - `CarBrowser-builds`: the simulator `.app.zip` and the unsigned `.ipa`.
-   - `build-logs`: the toolchain report and the full simulator and device build logs. These are uploaded even when the build fails.
-
-No signing certificates, provisioning profiles, Apple ID credentials or repository secrets are used.
-
-## Build locally (Mac only)
+**iOS**: a Mac with Xcode 26 and XcodeGen.
 
 ```bash
 brew install xcodegen
@@ -73,21 +54,42 @@ xcodebuild -project CarBrowser.xcodeproj -scheme CarBrowser \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
-You need Xcode 26.x. Deploying to an iPhone on iOS 26.2 needs Xcode 26.2 or later.
+**Android**: open the `android/` folder in Android Studio and press Run. Or use Gradle 8.14.3 with JDK 17:
 
-## Install on your iPhone
+```bash
+cd android
+gradle :app:testDebugUnitTest :app:assembleDebug
+```
 
-See [docs/INSTALL_IPHONE.md](docs/INSTALL_IPHONE.md). The short version: a free Apple ID can sign the app for your own iPhone, but the signature expires after 7 days. Signing needs either a Mac with Xcode, or a third-party signing tool on Windows that uses the unsigned `.ipa` from CI.
+**CI**: no signing credentials are stored in the repository. On Android, a permanent signing key can optionally be provided through repository secrets that you create yourself ([how](docs/ANDROID.md#updating-over-an-existing-install-signing-keys)).
 
-## Important platform constraints
+## Project layout
 
-- An app appears on the CarPlay display only with an **Apple-granted CarPlay entitlement** for a specific category. A free Apple ID cannot get one, and this project contains none.
-- WKWebView cannot be shown on the CarPlay display. CarPlay apps are built from Apple's templates, not arbitrary views.
-- Plugging the phone in over USB CarPlay routes this app's **audio** to the car like any app's. That is all it does.
-- Video in CarPlay exists only for vehicles whose manufacturer supports Apple's "video in car" feature, and only while parked. A 2019 Škoda Octavia factory head unit is not one of them. Details in [docs/CARPLAY.md](docs/CARPLAY.md).
-- YouTube playback is YouTube's own website and player. This project does not extract streams, block ads, or work around account or Premium restrictions.
-- No private iOS APIs are used.
+```text
+CarBrowser/                 iOS app
+  App/                      entry point, root view
+  Browser/                  tabs, WKWebView wrapper, address bar, URL parsing
+  Bookmarks/                local bookmark store
+  Media/                    audio session, event log, page media probe
+  Assets.xcassets/          app icon
+android/                    Android app (Gradle project)
+  app/src/main/java/dev/foldnine/carbrowser/
+    browser/ bookmarks/ media/ ui/
+  scripts/Install-CarBrowser.ps1
+docs/                       install guides, CarPlay / Android Auto assessments, limitations
+  assets/logo.svg           logo master
+```
 
-## Privacy
+Car-screen support would be added as its own module (a CarPlay scene or a Car App Library service) that reads from the existing tab and media modules. That only makes sense once an official entitlement or category applies. See the assessments for details.
 
-No analytics, advertising SDKs, accounts, backend or telemetry. Bookmarks and the media diagnostics log stay on the device. The log is in memory only and is cleared when the app quits.
+## Contributing
+
+Issues and pull requests are welcome, especially results from the media test protocols in [docs/LIMITATIONS.md](docs/LIMITATIONS.md#media-test-protocol-run-on-the-iphone) and [docs/ANDROID.md](docs/ANDROID.md#media-test-protocol-on-the-phone) on different phones and cars. Please keep to the principles above: official APIs only, no tracking, and nothing that encourages watching video while driving.
+
+## Legal
+
+Released under the [MIT License](LICENSE).
+
+FoldNine CarBrowser is an independent project. It is not affiliated with, endorsed by, or sponsored by Apple, Google or YouTube. Apple, CarPlay and iPhone are trademarks of Apple Inc. Android, Android Auto and YouTube are trademarks of Google LLC. These names are used only to describe compatibility.
+
+**Drive safely.** Don't use a phone or watch video while driving. Follow local laws.
