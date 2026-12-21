@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
             context = this,
             mediaLog = mediaLog,
             openExternalIntent = ::openExternal,
-            onFullscreenChanged = ::setImmersive,
+            onFullscreenChanged = ::applyVideoFullscreen,
         )
 
         setContent {
@@ -83,7 +83,7 @@ class MainActivity : ComponentActivity() {
         }
 
     /** Hide system bars while a video is full screen. */
-    private fun setImmersive(enabled: Boolean) {
+    private fun applyVideoFullscreen(enabled: Boolean) {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         if (enabled) {
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
